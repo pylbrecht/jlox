@@ -6,6 +6,19 @@ use clap::Parser;
 
 use anyhow::Result;
 
+
+static mut _HAD_ERROR: bool = false;
+
+#[allow(dead_code)]
+fn error(line: usize, message: String) {
+    report(line, "".to_string(), message);
+}
+
+#[allow(dead_code)]
+fn report(line: usize, location: String, message: String) {
+    eprintln!("[line {line}] Error {location}: {message}");
+}
+
 fn run_file(path: String) -> Result<()> {
     let content = fs::read_to_string(path)?;
     run(content)
