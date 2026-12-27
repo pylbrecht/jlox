@@ -1,4 +1,6 @@
 use std::fs;
+use std::io;
+use std::io::Write;
 
 use clap::Parser;
 
@@ -14,7 +16,18 @@ fn run(_source: String) -> Result<()> {
 }
 
 fn run_prompt() -> Result<()> {
-    todo!();
+    let mut line = String::new();
+    loop {
+        line.clear();
+        print!("> ");
+        io::stdout().flush()?;
+        match io::stdin().read_line(&mut line)? {
+            0 => break,
+            _ => run(line.clone())?,
+        }
+    }
+
+    Ok(())
 }
 
 #[derive(Parser)]
