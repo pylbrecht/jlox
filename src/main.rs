@@ -6,6 +6,9 @@ use clap::Parser;
 
 use anyhow::Result;
 
+use crate::scanner::Scanner;
+
+pub mod scanner;
 
 static mut _HAD_ERROR: bool = false;
 
@@ -24,8 +27,15 @@ fn run_file(path: String) -> Result<()> {
     run(content)
 }
 
-fn run(_source: String) -> Result<()> {
-    todo!()
+fn run(source: String) -> Result<()> {
+    let scanner = Scanner::new(source);
+    let tokens = scanner.scan_tokens();
+
+    for token in tokens {
+        println!("{token}");
+    }
+
+    Ok(())
 }
 
 fn run_prompt() -> Result<()> {
