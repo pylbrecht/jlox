@@ -1,9 +1,16 @@
+use std::fs;
+
 use clap::Parser;
 
 use anyhow::Result;
 
-fn run_file(_path: String) -> Result<()> {
-    todo!();
+fn run_file(path: String) -> Result<()> {
+    let content = fs::read_to_string(path)?;
+    run(content)
+}
+
+fn run(_source: String) -> Result<()> {
+    todo!()
 }
 
 fn run_prompt() -> Result<()> {
