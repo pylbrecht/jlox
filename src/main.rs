@@ -9,11 +9,12 @@ use anyhow::Result;
 use crate::scanner::Scanner;
 
 pub mod scanner;
+pub mod token;
 
 static mut _HAD_ERROR: bool = false;
 
 #[allow(dead_code)]
-fn error(line: usize, message: String) {
+pub fn error(line: usize, message: String) {
     report(line, "".to_string(), message);
 }
 
@@ -28,7 +29,7 @@ fn run_file(path: String) -> Result<()> {
 }
 
 fn run(source: String) -> Result<()> {
-    let scanner = Scanner::new(source);
+    let mut scanner = Scanner::new(source);
     let tokens = scanner.scan_tokens();
 
     for token in tokens {

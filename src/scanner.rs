@@ -1,12 +1,72 @@
-pub struct Scanner {}
-pub type Token = String;
+use crate::{
+    error,
+    token::{Token, TokenType, Value},
+};
+
+pub struct Scanner {
+    source: String,
+    tokens: Vec<Token>,
+    start: usize,
+    current: usize,
+    line: usize,
+}
 
 impl Scanner {
-    pub fn new(_source: String) -> Self {
-        todo!()
+    pub fn new(source: String) -> Self {
+        Scanner {
+            source,
+            tokens: Vec::new(),
+            start: 0,
+            current: 0,
+            line: 1,
+        }
     }
 
-    pub fn scan_tokens(&self) -> Vec<Token> {
-        todo!()
+    pub fn scan_tokens(&mut self) -> Vec<Token> {
+        while !self.is_at_end() {
+            self.start = self.current;
+            self.scan_token();
+        }
+
+        self.tokens
+            .push(Token::new(TokenType::EOF, "".into(), Value::Nil, self.line));
+
+        self.tokens.clone()
+    }
+
+    fn is_at_end(&self) -> bool {
+        self.current >= self.source.len()
+    }
+
+    fn scan_token(&mut self) {
+        match self.advance() {
+            '(' => self.add_token(TokenType::LeftParen, Value::Nil),
+            ')' => self.add_token(TokenType::RightParen, Value::Nil),
+            '{' => self.add_token(TokenType::LeftBrace, Value::Nil),
+            '}' => self.add_token(TokenType::RightBrace, Value::Nil),
+            ',' => self.add_token(TokenType::Comma, Value::Nil),
+            '.' => self.add_token(TokenType::Dot, Value::Nil),
+            '-' => self.add_token(TokenType::Minus, Value::Nil),
+            '+' => self.add_token(TokenType::Plus, Value::Nil),
+            ';' => self.add_token(TokenType::Semicolon, Value::Nil),
+            '*' => self.add_token(TokenType::Star, Value::Nil),
+            c => error(self.line, format!("unexpected character: {c}")),
+        }
+    }
+
+    fn add_token(&mut self, ty: TokenType, literal: Value) {
+        let text = &self.source[self.start..self.current];
+        self.tokens
+            .push(Token::new(ty, text.to_string(), literal, self.line));
+    }
+
+    fn advance(&mut self) -> char {
+        let c = self
+            .source
+            .chars()
+            .nth(self.current)
+            .expect("failed to get char at {self.current}");
+        self.current += 1;
+        c
     }
 }

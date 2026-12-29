@@ -1,5 +1,6 @@
 use std::fmt::Display;
 
+#[derive(Clone, Debug)]
 pub enum TokenType {
     // Single character tokens
     LeftParen,
@@ -49,13 +50,15 @@ pub enum TokenType {
     EOF,
 }
 
-enum Value {
+#[derive(Clone, Debug)]
+pub enum Value {
     Nil,
     Bool(bool),
     Number(f64),
     String(String),
 }
 
+#[derive(Clone)]
 pub struct Token {
     ty: TokenType,
     lexeme: String,
@@ -64,7 +67,7 @@ pub struct Token {
 }
 
 impl Token {
-    fn new(ty: TokenType, lexeme: String, literal: Value, line: usize) -> Self {
+    pub fn new(ty: TokenType, lexeme: String, literal: Value, line: usize) -> Self {
         Token {
             ty,
             lexeme,
@@ -76,6 +79,6 @@ impl Token {
 
 impl Display for Token {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        OK(format!("{self.ty} {self.lexeme} {self.literal}"))
+        write!(f, "{:?} {} {:?}", self.ty, self.lexeme, self.literal)
     }
 }
