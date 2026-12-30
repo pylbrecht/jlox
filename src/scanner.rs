@@ -50,6 +50,38 @@ impl Scanner {
             '+' => self.add_token(TokenType::Plus, Value::Nil),
             ';' => self.add_token(TokenType::Semicolon, Value::Nil),
             '*' => self.add_token(TokenType::Star, Value::Nil),
+            '!' => {
+                let ty = if self.matches('=') {
+                    TokenType::BangEqual
+                } else {
+                    TokenType::Bang
+                };
+                self.add_token(ty, Value::Nil);
+            }
+            '=' => {
+                let ty = if self.matches('=') {
+                    TokenType::EqualEqual
+                } else {
+                    TokenType::Equal
+                };
+                self.add_token(ty, Value::Nil);
+            }
+            '<' => {
+                let ty = if self.matches('=') {
+                    TokenType::LessEqual
+                } else {
+                    TokenType::Less
+                };
+                self.add_token(ty, Value::Nil);
+            }
+            '>' => {
+                let ty = if self.matches('=') {
+                    TokenType::GreaterEqual
+                } else {
+                    TokenType::Greater
+                };
+                self.add_token(ty, Value::Nil);
+            }
             c => error(self.line, format!("unexpected character: {c}")),
         }
     }
@@ -68,5 +100,25 @@ impl Scanner {
             .expect("failed to get char at {self.current}");
         self.current += 1;
         c
+    }
+
+    fn matches(&mut self, expected: char) -> bool {
+        if self.is_at_end() {
+            return false;
+        }
+
+        if self
+            .source
+            .chars()
+            .nth(self.current)
+            .expect("failed to get char at {self.current}")
+            != expected
+        {
+            return false;
+        }
+
+        self.current += 1;
+
+        true
     }
 }
