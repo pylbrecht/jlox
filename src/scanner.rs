@@ -82,7 +82,29 @@ impl Scanner {
                 };
                 self.add_token(ty, Value::Nil);
             }
+            '/' => {
+                if self.matches('/') {
+                    while self.peek() != '\n' && !self.is_at_end() {
+                        self.advance();
+                    }
+                } else {
+                    self.add_token(TokenType::Slash, Value::Nil);
+                }
+            }
+            c if c.is_whitespace() => {} // ignore whitespace
+            '\n' => self.line += 1,
             c => error(self.line, format!("unexpected character: {c}")),
+        }
+    }
+
+    fn peek(&self) -> char {
+        if self.is_at_end() {
+            '\0'
+        } else {
+            self.source
+                .chars()
+                .nth(self.current)
+                .expect("failed to get char at {self.current}")
         }
     }
 
