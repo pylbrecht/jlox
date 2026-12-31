@@ -93,8 +93,30 @@ impl Scanner {
             }
             c if c.is_whitespace() => {} // ignore whitespace
             '\n' => self.line += 1,
+            '"' => self.string(),
             c => error(self.line, format!("unexpected character: {c}")),
         }
+    }
+
+    fn string(&mut self) {
+        while self.peek() != '"' && !self.is_at_end() {
+            if self.peek() == '\n' {
+                self.line += 1;
+            }
+            self.advance();
+        }
+
+        if self.is_at_end() {
+            error(self.line, "unterminated string".into());
+        }
+
+        self.advance(); // the closing '"'
+
+        // Trim the surrounding '"'
+        let start = self.start + 1;
+        let end = self.current - 1;
+        let s = self.source[start..end].to_string();
+        self.add_token(TokenType::String, Value::String(s));
     }
 
     fn peek(&self) -> char {
