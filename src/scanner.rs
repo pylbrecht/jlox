@@ -94,7 +94,44 @@ impl Scanner {
             c if c.is_whitespace() => {} // ignore whitespace
             '\n' => self.line += 1,
             '"' => self.string(),
+            c if c.is_digit(10) => self.number(),
             c => error(self.line, format!("unexpected character: {c}")),
+        }
+    }
+
+    fn number(&mut self) {
+        while self.peek().is_digit(10) {
+            self.advance();
+        }
+
+        // Look for a fractional part.
+        if self.peek() == '.' && self.peek_next().is_digit(10) {
+            // consume the '.'
+            self.advance();
+
+            while self.peek().is_digit(10) {
+                self.advance();
+            }
+        }
+
+        self.add_token(
+            TokenType::Number,
+            Value::Number(
+                self.source[self.start..self.current]
+                    .parse()
+                    .expect("unable to parse number"),
+            ),
+        )
+    }
+
+    fn peek_next(&self) -> char {
+        if self.current + 1 >= self.source.len() {
+            '\0'
+        } else {
+            self.source
+                .chars()
+                .nth(self.current + 1)
+                .expect("failed to get char at {self.current + 1}")
         }
     }
 
