@@ -1,7 +1,30 @@
+use std::{collections::HashMap, sync::LazyLock};
+
 use crate::{
     error,
     token::{Token, TokenType, Value},
 };
+
+static KEYWORDS: LazyLock<HashMap<&'static str, TokenType>> = LazyLock::new(|| {
+    HashMap::from([
+        ("and", TokenType::And),
+        ("class", TokenType::Class),
+        ("else", TokenType::Else),
+        ("false", TokenType::False),
+        ("for", TokenType::For),
+        ("fun", TokenType::Fun),
+        ("if", TokenType::If),
+        ("nil", TokenType::Nil),
+        ("or", TokenType::Or),
+        ("print", TokenType::Print),
+        ("return", TokenType::Return),
+        ("super", TokenType::Super),
+        ("this", TokenType::This),
+        ("true", TokenType::True),
+        ("var", TokenType::Var),
+        ("while", TokenType::While),
+    ])
+});
 
 pub struct Scanner {
     source: String,
@@ -95,8 +118,20 @@ impl Scanner {
             '\n' => self.line += 1,
             '"' => self.string(),
             c if c.is_digit(10) => self.number(),
+            c if c.is_ascii_alphabetic() || c == '_' => self.identifier(),
             c => error(self.line, format!("unexpected character: {c}")),
         }
+    }
+
+    fn identifier(&mut self) {
+        while self.peek().is_ascii_alphanumeric() || self.peek() == '_' {
+            self.advance();
+        }
+
+        let text = &self.source[self.start..self.current];
+        let ty = KEYWORDS.get(text).copied().unwrap_or(TokenType::Identifier);
+
+        self.add_token(ty, Value::Nil);
     }
 
     fn number(&mut self) {
